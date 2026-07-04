@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>💖 A Question For You...</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Dancing+Script:wght@600;700&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --rose: #FF4E7A;
+    --deep: #C2185B;
+    --cream: #FFF8FA;
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: var(--cream);
+    font-family: 'Lato', sans-serif;
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ctext y='20' font-size='20'%3E🌸%3C/text%3E%3C/svg%3E") 12 12, auto;
+  }
+
+  /* ── BACKGROUND HEARTS ── */
+  #bg-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .float-heart {
+    position: absolute; bottom: -60px; font-size: 1.4rem;
+    animation: floatUp linear infinite; opacity: 0; pointer-events: none;
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(0) rotate(0deg) scale(0.5); opacity: 0; }
+    10%  { opacity: 0.7; }
+    90%  { opacity: 0.5; }
+    100% { transform: translateY(-110vh) rotate(360deg) scale(1.2); opacity: 0; }
+  }
+
+  /* ── PETALS ── */
+  .petal {
+    position: fixed; top: -40px; font-size: 1.2rem;
+    pointer-events: none; z-index: 1;
+    animation: petalFall linear forwards; opacity: 0;
+  }
+  @keyframes petalFall {
+    0%   { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0.9; }
+    100% { transform: translateY(110vh) translateX(60px) rotate(360deg); opacity: 0; }
+  }
+
+  /* ── PAGES ── */
+  .page {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; padding: 2rem;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.6s ease;
+    z-index: 10;
+  }
+  .page.active { opacity: 1; pointer-events: all; }
+
+  /* ── STICKER RING ── */
+  .sticker-ring { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .sticker {
+    position: absolute; font-size: 2rem;
+    animation: stickerFloat 4s ease-in-out infinite;
+    filter: drop-shadow(0 2px 8px rgba(255,78,122,0.3));
+  }
+  @keyframes stickerFloat {
+    0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+    50%       { transform: translateY(-12px) rotate(calc(var(--r, 0deg) + 8deg)); }
+  }
+
+  /* ── SHARED PAGE BACKGROUNDS ── */
+  #page1    { background: radial-gradient(ellipse at 50% 60%, #ffe6ec, var(--cream) 70%); }
+  #escape1  { background: radial-gradient(ellipse at 60% 40%, #ffd6e8, var(--cream) 72%); }
+  #escape2  { background: radial-gradient(ellipse at 35% 55%, #ffe0f0, var(--cream) 72%); }
+  #escape3  { background: radial-gradient(ellipse at 55% 45%, #fce4ec, var(--cream) 72%); }
+  #escape4  { background: radial-gradient(ellipse at 45% 60%, #ffd8e8, var(--cream) 72%); }
+  #escape5  { background: radial-gradient(ellipse at 65% 35%, #ffe6f0, var(--cream) 72%); }
+  #page-yes { background: radial-gradient(ellipse at 50% 40%, #ffe6ec, #fff 80%); }
+
+  /* ── TYPOGRAPHY ── */
+  .main-title {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(2.2rem, 8vw, 4.5rem);
+    color: var(--deep); line-height: 1.2;
+    margin-bottom: 0.4rem;
+    animation: titlePulse 3s ease-in-out infinite;
+    text-shadow: 0 4px 20px rgba(194,24,91,0.2);
+  }
+  @keyframes titlePulse {
+    0%, 100% { transform: scale(1); }
+    50%       { transform: scale(1.03); }
+  }
+
+  .subtitle {
+    font-family: 'Playfair Display', serif; font-style: italic;
+    font-size: clamp(0.95rem, 3vw, 1.2rem);
+    color: #a06080; margin-bottom: 2rem;
+  }
+
+  .escape-emoji {
+    font-size: clamp(3rem, 11vw, 5.5rem);
+    display: block; margin-bottom: 0.8rem;
+    animation: wiggle 1.6s ease-in-out infinite;
+  }
+  @keyframes wiggle {
+    0%,100% { transform: rotate(-8deg); }
+    50%      { transform: rotate(8deg); }
+  }
+
+  .escape-title {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(1.7rem, 6.5vw, 3.2rem);
+    color: var(--deep); margin-bottom: 0.7rem; line-height: 1.3;
+  }
+
+  .escape-body {
+    font-family: 'Playfair Display', serif; font-style: italic;
+    font-size: clamp(0.9rem, 2.8vw, 1.2rem);
+    color: #7a3050; max-width: 480px;
+    line-height: 1.7; margin-bottom: 1.8rem;
+  }
+
+  .big-heart {
+    font-size: clamp(3.5rem, 13vw, 7rem);
+    display: block;
+    animation: heartbeat 1.2s ease-in-out infinite;
+    margin-bottom: 1.5rem;
+    filter: drop-shadow(0 8px 24px rgba(255,78,122,0.5));
+  }
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    14%       { transform: scale(1.15); }
+    28%       { transform: scale(1); }
+    42%       { transform: scale(1.1); }
+    70%       { transform: scale(1); }
+  }
+
+  /* ── BUTTON GROUP ── */
+  .btn-group {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    width: 100%;
+    max-width: 500px;
+    flex-wrap: nowrap;
+  }
+
+  /* YES button */
+  .btn-yes {
+    background: linear-gradient(135deg, var(--rose), var(--deep));
+    color: #fff;
+    border: none;
+    padding: 1rem 1.8rem;
+    border-radius: 50px;
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(1.2rem, 4.5vw, 1.8rem);
+    cursor: pointer;
+    box-shadow: 0 8px 28px rgba(255,78,122,0.45);
+    transition: transform 0.15s, box-shadow 0.15s, font-size 0.5s ease, padding 0.5s ease;
+    position: relative; overflow: hidden;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .btn-yes::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, #fff3 0%, transparent 60%);
+    border-radius: 50px;
+  }
+  .btn-yes:hover { transform: scale(1.06); box-shadow: 0 12px 38px rgba(255,78,122,0.6); }
+  .btn-yes:active { transform: scale(0.97); }
+
+  /* YES size grows */
+  .btn-yes.grow-1  { font-size: clamp(1.35rem, 5vw,   2rem);   padding: 1.05rem 2rem; }
+  .btn-yes.grow-2  { font-size: clamp(1.65rem, 6vw,   2.5rem); padding: 1.15rem 2.4rem; }
+  .btn-yes.grow-3  { font-size: clamp(2rem,    7vw,   3.1rem); padding: 1.25rem 2.8rem; }
+  .btn-yes.grow-4  { font-size: clamp(2.4rem,  8vw,   3.7rem); padding: 1.35rem 3.2rem; }
+  .btn-yes.grow-5  { font-size: clamp(2.8rem,  9vw,   4.3rem); padding: 1.45rem 3.6rem; }
+
+  /* NO button */
+  .btn-no {
+    background: transparent;
+    color: #c0809a;
+    border: 2px solid #e8b4c4;
+    padding: 0.9rem 1.6rem;
+    border-radius: 50px;
+    font-family: 'Lato', sans-serif;
+    font-size: clamp(0.82rem, 2.8vw, 1.05rem);
+    cursor: pointer;
+    transition: background 0.2s, font-size 0.5s ease, opacity 0.5s ease, padding 0.5s ease, min-width 0.5s ease;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .btn-no:hover { background: #fff0f3; }
+
+  /* NO shrinks */
+  .btn-no.shrink-1  { font-size: 0.65rem; opacity: 0.8; padding: 0.7rem 1.4rem; }
+  .btn-no.shrink-2  { font-size: 0.50rem; opacity: 0.6; padding: 0.5rem 1.1rem; }
+  .btn-no.shrink-3  { font-size: 0.35rem; opacity: 0.4; padding: 0.3rem 0.8rem; }
+  .btn-no.shrink-4  { font-size: 0.20rem; opacity: 0.2; padding: 0.2rem 0.5rem; }
+  .btn-no.shrink-5  { font-size: 0.05rem; opacity: 0.01; padding: 0.1rem 0.2rem; pointer-events: none; }
+
+  /* ── YES PAGE ── */
+  .confetti-burst {
+    font-size: clamp(2.5rem, 9vw, 5rem); margin-bottom: 1rem; display: block;
+    animation: spinIn 0.6s cubic-bezier(.36,1.6,.3,1) both;
+  }
+  @keyframes spinIn {
+    from { transform: scale(0) rotate(-180deg); opacity: 0; }
+    to   { transform: scale(1) rotate(0deg);   opacity: 1; }
+  }
+  .yes-title {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(2.5rem, 10vw, 5.5rem);
+    color: var(--deep); line-height: 1.2; margin-bottom: 1rem;
+    animation: glow 2s ease-in-out infinite alternate;
+  }
+  @keyframes glow {
+    from { text-shadow: 0 0 10px rgba(255,78,122,0.3); }
+    to   { text-shadow: 0 0 30px rgba(255,78,122,0.8), 0 0 60px rgba(255,78,122,0.4); }
+  }
+  .yes-body {
+    font-family: 'Playfair Display', serif; font-style: italic;
+    font-size: clamp(0.95rem, 3.2vw, 1.3rem);
+    color: #7a3050; max-width: 460px; line-height: 1.8; margin-bottom: 1.5rem;
+  }
+  .hearts-row {
+    font-size: 1.8rem; letter-spacing: 0.3rem;
+    animation: bounceRow 1s ease-in-out infinite alternate;
+  }
+  @keyframes bounceRow {
+    from { transform: translateY(0); }
+    to   { transform: translateY(-8px); }
+  }
+
+  /* ── CONFETTI ── */
+  .confetti-particle {
+    position: fixed; pointer-events: none; font-size: 1.5rem;
+    animation: confettiFall 2.5s ease-in forwards; z-index: 999;
+  }
+  @keyframes confettiFall {
+    0%   { transform: translateY(-20px) rotate(0deg) scale(1); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg) scale(0.3); opacity: 0; }
+  }
+
+  /* ── PAGE DOTS ── */
+  .page-dots {
+    position: fixed; bottom: 1.2rem; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 7px; z-index: 100;
+  }
+  .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #e8b4c4; transition: background 0.3s, transform 0.3s;
+  }
+  .dot.active { background: var(--rose); transform: scale(1.35); }
+
+  @media (max-width: 420px) {
+    .btn-group { gap: 0.6rem; }
+    .sticker { font-size: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div id="bg-canvas"></div>
+<div class="page-dots" id="pageDots"></div>
+
+<!-- PAGE 1 — MAIN QUESTION -->
+<div class="page active" id="page1">
+  <div class="sticker-ring"></div>
+  <span class="big-heart">💖</span>
+  <h1 class="main-title"> CX Tal A Ma🩵🌸</h1>
+  <p class="subtitle">Pyn cx pay naing ma lr🥹💘</p>
+  <div class="btn-group">
+    <button class="btn-yes" id="btnYes" onclick="goYes()">💕 I Love You!</button>
+    <button class="btn-no"  id="btnNo"  onclick="noClick()">I don't love you</button>
+  </div>
+</div>
+
+<!-- ESCAPE PAGE 1 -->
+<div class="page" id="escape1">
+  <div class="sticker-ring"></div>
+  <span class="escape-emoji">🥺</span>
+  <h2 class="escape-title">💘သေချာလို့လားပြန်စဉ်စားကြည့်ပါအုံး😞🖤</h2>
+  <p class="escape-body">အမမျက်နှာလေးမြင်ရင်အလိုလိုရင်ခုန်လာကြည့်တောင်မကြည့်ရဲဘူး🙄💍🙄💍🐾</p>
+  <div class="btn-group">
+    <button class="btn-yes" onclick="goYes()">💕 I Love You!</button>
+    <button class="btn-no" onclick="noClick()">I don't love you</button>
+  </div>
+</div>
+
+<!-- ESCAPE PAGE 2 -->
+<div class="page" id="escape2">
+  <div class="sticker-ring"></div>
+  <span class="escape-emoji">😢</span>
+  <h2 class="escape-title">အမရေလို့😭🤍..</h2>
+  <p class="escape-body">G8ကတည်းကချစ်လာရတာပါလို့😩❤️‍🩹</p>
+  <div class="btn-group">
+    <button class="btn-yes" onclick="goYes()">💕 I Love You!</button>
+    <button class="btn-no" onclick="noClick()">I don't love you</button>
+  </div>
+</div>
+
+<!-- ESCAPE PAGE 3 -->
+<div class="page" id="escape3">
+  <div class="sticker-ring"></div>
+  <span class="escape-emoji">🐣</span>
+  <h2 class="escape-title">ငိုလိုက်မှာနော်လို့😕💔</h2>
+  <p class="escape-body">ရည်းစားရှိနေတယ်ဆိုလို့ဖွင့်မပြောတာပါ😭💗 💫</p>
+  <div class="btn-group">
+    <button class="btn-yes" onclick="goYes()">💕 I Love You!</button>
+    <button class="btn-no" onclick="noClick()">I don't love you</button>
+  </div>
+</div>
+
+<!-- ESCAPE PAGE 4 -->
+<div class="page" id="escape4">
+  <div class="sticker-ring"></div>
+  <span class="escape-emoji">🌹</span>
+  <h2 class="escape-title">အမကငြင်းလိုက်ရင်လည်း🙄🫶</h2>
+  <p class="escape-body"><em>"ဆက်လိုက်နေမှာနော်ချစ်လာတဲ့အထိ🤪💕."</em></p>
+  <div class="btn-group">
+    <button class="btn-yes" onclick="goYes()">💕 I Love You!</button>
+    <button class="btn-no" onclick="noClick()">I don't love you</button>
+  </div>
+</div>
+
+<!-- ESCAPE PAGE 5 -->
+<div class="page" id="escape5">
+  <div class="sticker-ring"></div>
+  <span class="escape-emoji">🧸</span>
+  <h2 class="escape-title">အခုတော့နည်းနည်းလေး😕💜...</h2>
+  <p class="escape-body">...ပြန်ချစ်ပေးလို့မရဘူးလားလို့😓🩶</p>
+  <div class="btn-group">
+    <button class="btn-yes" onclick="goYes()">💕 I Love You!</button>
+    <button class="btn-no" onclick="noClick()">I don't love you</button>
+  </div>
+</div>
+
+<!-- YES PAGE — FINAL -->
+<div class="page" id="page-yes">
+  <div class="sticker-ring"></div>
+  <span class="confetti-burst">🎉</span>
+  <h1 class="yes-title">ချစ်တယ်နော်😭💕! 💍</h1>
+  <p class="yes-body"> အခုလိုလက်ခံပေးလို့ကျေးဇူးတင်ပါနော်ဘေးနားမှာအကောင်းဆုံးရှိနေပေးပါမယ်လို့ကတိပေးပါတယ်နော်မမလှလှ🤪🤍</p>
+  <div class="hearts-row">💖 💕 💗 💓 💝 💞 💖</div>
+</div>
+
+<script>
+  const STICKERS = ['🌸','🌹','🌺','🍓','🍒','🎀','🦋','🧸','💌','🌙','⭐','✨','🍰','🌷','💐','🐾','🌈','🎠','🍬','🪷','🫧','💖'];
+  const HEART_EMOJIS = ['💖','💕','💗','💓','💝','🌸','✨','💞'];
+  const PETALS = ['🌸','🌺','🌹','🌷','🪷'];
+  const CONF = ['💖','💕','🎉','🌸','✨','🎀','💗','🍒','🦋','⭐'];
+
+  const TOTAL_PAGES = 7; // page1 + escape1-5 + page-yes
+  let noCount = 0;
+  let currentPageId = 'page1';
+
+  // ── Page dots ──
+  const dotsEl = document.getElementById('pageDots');
+  for (let i = 0; i < TOTAL_PAGES; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    dotsEl.appendChild(d);
+  }
+  function setDot(idx) {
+    document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === idx));
+  }
+
+  // ── Sticker rings ──
+  document.querySelectorAll('.sticker-ring').forEach(ring => {
+    for (let i = 0; i < 8; i++) {
+      const s = document.createElement('span');
+      s.className = 'sticker';
+      s.textContent = STICKERS[Math.floor(Math.random() * STICKERS.length)];
+      const angle = (i / 8) * 360;
+      const radius = Math.min(window.innerWidth, window.innerHeight) * 0.39;
+      s.style.left = (50 + radius / window.innerWidth  * 100 * Math.cos(angle * Math.PI / 180)) + '%';
+      s.style.top  = (50 + radius / window.innerHeight * 100 * Math.sin(angle * Math.PI / 180)) + '%';
+      s.style.transform = 'translate(-50%,-50%)';
+      s.style.setProperty('--r', (Math.random() * 30 - 15) + 'deg');
+      s.style.animationDelay = (i * 0.5) + 's';
+      ring.appendChild(s);
+    }
+  });
+
+  // ── Floating hearts ──
+  const bgCanvas = document.getElementById('bg-canvas');
+  function spawnHeart() {
+    const h = document.createElement('span');
+    h.className = 'float-heart';
+    h.textContent = HEART_EMOJIS[Math.floor(Math.random() * HEART_EMOJIS.length)];
+    h.style.left = Math.random() * 100 + 'vw';
+    h.style.fontSize = (0.8 + Math.random() * 1.4) + 'rem';
+    const dur = 7 + Math.random() * 8;
+    h.style.animationDuration = dur + 's';
+    h.style.animationDelay = (Math.random() * 3) + 's';
+    bgCanvas.appendChild(h);
+    setTimeout(() => h.remove(), (dur + 5) * 1000);
+  }
+  setInterval(spawnHeart, 700);
+  for (let i = 0; i < 12; i++) spawnHeart();
+
+  // ── Petals ──
+  function spawnPetal() {
+    const p = document.createElement('span');
+    p.className = 'petal';
+    p.textContent = PETALS[Math.floor(Math.random() * PETALS.length)];
+    p.style.left = Math.random() * 100 + 'vw';
+    const dur = 4 + Math.random() * 5;
+    p.style.animationDuration = dur + 's';
+    p.style.animationDelay = (Math.random() * 2) + 's';
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), (dur + 3) * 1000);
+  }
+  setInterval(spawnPetal, 1100);
+
+  // ── Page transition ──
+  function goTo(newId, dotIdx) {
+    document.getElementById(currentPageId).classList.remove('active');
+    document.getElementById(newId).classList.add('active');
+    currentPageId = newId;
+    setDot(dotIdx);
+  }
+
+  // ── YES ──
+  function goYes() {
+    launchConfetti();
+    goTo('page-yes', TOTAL_PAGES - 1);
+  }
+
+  // ── NO: shrink no, grow yes, advance page ──
+  function noClick() {
+    noCount++;
+
+    if (noCount > 5) {
+      goYes();
+      return;
+    }
+
+    // Update ALL no buttons
+    document.querySelectorAll('.btn-no').forEach(btn => {
+      btn.className = 'btn-no shrink-' + noCount;
+    });
+
+    // Update ALL yes buttons
+    document.querySelectorAll('.btn-yes').forEach(btn => {
+      btn.className = 'btn-yes' + (noCount > 0 ? ' grow-' + noCount : '');
+    });
+
+    goTo('escape' + noCount, noCount);
+  }
+
+  // ── Confetti ──
+  function launchConfetti() {
+    for (let i = 0; i < 45; i++) {
+      const c = document.createElement('span');
+      c.className = 'confetti-particle';
+      c.textContent = CONF[Math.floor(Math.random() * CONF.length)];
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.top = '-40px';
+      c.style.animationDelay = (Math.random() * 1.5) + 's';
+      c.style.fontSize = (0.8 + Math.random() * 1.5) + 'rem';
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 4500);
+    }
+  }
+</script>
+</body>
+</html>
